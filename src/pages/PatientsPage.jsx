@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 import { patientApi } from "../api/patientApi";
+import AlertBanner from "../components/AlertBanner";
+import LoadingSpinner from "../components/LoadingSpinner";
 
 const INITIAL_FORM = {
   patientName: "",
@@ -44,8 +46,8 @@ const PatientsPage = () => {
       patientPhoneNumber: patient.patientPhoneNumber || "",
       dateOfBirth: patient.dateOfBirth || "",
       patientAddress: {
-        country: patient.patientAddress?.country || '',
-        doorNumber: patient.patientAddress?.doorNumber || '',
+        country: patient.patientAddress?.country || "",
+        doorNumber: patient.patientAddress?.doorNumber || "",
         street: patient.patientAddress?.street || "",
         city: patient.patientAddress?.city || "",
         state: patient.patientAddress?.state || "",
@@ -74,7 +76,7 @@ const PatientsPage = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setSubmitting(true)
+    setSubmitting(true);
     try {
       let response;
       if (editingPatientId) {
@@ -93,7 +95,7 @@ const PatientsPage = () => {
     } catch (error) {
       handleApiError(error);
     } finally {
-      setSubmitting(false)
+      setSubmitting(false);
       setFormData(INITIAL_FORM);
       setEditingPatientId(null);
     }
@@ -135,21 +137,9 @@ const PatientsPage = () => {
   }, [searchName]);
 
   return (
-    <div>
-        <div>{loading && <p>Loading...</p>}</div>
-        {alert && (
-        <div>
-          <strong>
-            {alert.type === "conflict"
-              ? "Conflict: "
-              : alert.type === "error"
-                ? "Error: "
-                : ""}
-          </strong>
-          {alert.message}
-          {alert.traceId && <span> (Trace ID: {alert.traceId})</span>}
-        </div>
-      )}
+    <div className="space-y-6">
+      {loading && <LoadingSpinner />}
+      <AlertBanner alert={alert} onClose={() => setAlert(null)} />
       <div>
         <input
           type="text"
@@ -287,7 +277,7 @@ const PatientsPage = () => {
         <tbody>
           {patients.map((patient) => (
             <tr key={patient.patientId}>
-                <td>{patient.patientId}</td>
+              <td>{patient.patientId}</td>
               <td>{patient.patientName}</td>
               <td>{patient.patientEmail}</td>
               <td>{patient.patientPhoneNumber}</td>
